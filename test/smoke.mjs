@@ -242,6 +242,7 @@ check(
   localeCalls.every((call) => [
     'quote1', 'quote2', 'quote3', 'nav', 'title', 'wallpaper', 'veil', 'open', 'close', 'done',
     'appearance', 'palette', 'leavesToggle', 'blessingToggle', 'sessionMarkToggle', 'quotes',
+    'quotesExisting', 'quoteAdd', 'quoteDelete', 'quoteBuiltin', 'quoteLimit', 'quoteDuplicate', 'quoteInput',
     ...wallpaperNameKeys
   ].every((key) => typeof call.dict[key] === 'string'))
 );
@@ -322,7 +323,15 @@ const clientSource = readFileSync(join(root, 'lib/client.js'), 'utf8');
 for (const term of ['conversation.hero.frame', 'settings.section', 'settings.section.icon', 'CloverMark', 'dsh-nahida-wallpaper']) {
   check(`client mentions ${term}`, clientSource.includes(term));
 }
-check('selection highlight is opaque grass green', clientSource.includes('::selection{background:#7cc85a;color:#0f260d}'));
+check('selection highlight follows the palette variables', clientSource.includes('::selection{background:var(--dsh-nahida-selection-bg,#7cc85a);color:var(--dsh-nahida-selection-fg,#0f260d)}'));
+check('palette CSS blocks cover all four palettes', ['dendro', 'sumeru', 'dream', 'gold'].every((id) => id === 'dendro' || clientSource.includes(`:root[data-dsh-nahida-palette='${id}']`)));
+check('palette CSS variables drive the floating button and panes', clientSource.includes('--dsh-nahida-fab-from') && clientSource.includes('--dsh-nahida-pane-fill') && clientSource.includes('var(--dsh-nahida-pane-ink)'));
+check('palette effect marks the document root for CSS variables', clientSource.includes("setAttribute('data-dsh-nahida-palette', palette)"));
+check('brand mark and drifting leaves reuse palette artwork', clientSource.includes('const PALETTE_ART =') && clientSource.includes('paletteArt.leafMid') && clientSource.includes('leafColors[index % leafColors.length]'));
+check('custom blessings render an existing list', clientSource.includes("className: 'dsh-nahida-quote-list'") && clientSource.includes("props.t('quotesExisting')"));
+check('custom blessings add one line at a time', clientSource.includes("h('input', {") && clientSource.includes("className: 'dsh-nahida-quote-add'") && clientSource.includes('existingQuotes.concat(quoteText)'));
+check('custom blessings can be removed individually', clientSource.includes("className: 'dsh-nahida-quote-remove'") && clientSource.includes('prefs.quotes.filter('));
+check('old multi-line quote textarea is gone', !clientSource.includes("h('textarea'"));
 check('chat surfaces use Akasha glass tokens', clientSource.includes('[data-conversation-content] [data-composer-card]'));
 check('terminal caret uses DOS underscore shape', clientSource.includes('caret-shape:underscore'));
 check('contenteditable caret is drawn by the plugin', clientSource.includes('dsh-nahida-caret'));
@@ -330,6 +339,7 @@ check('cards carry the four-leaf watermark', clientSource.includes('--dsh-nahida
 check('expanded run-command card uses the flat pane', clientSource.includes('[data-tool="pwsh"] > [data-open="true"][class*="_root_"]'));
 check('balance card setting is persisted', clientSource.includes('dsh-nahida-theme:credit:v1'));
 check('balance card has a settings switch', clientSource.includes('dsh-nahida-switch'));
+check('balance card injects nested services on DSH 0.3+', clientSource.includes("'remote.account'") && clientSource.includes("'uiSession.sessionStatus'") && clientSource.includes('dshUsesNestedServiceInjection'));
 check('selected lunheng buttons use white ink', clientSource.includes('button[style*="--dsw-alias-state-success-primary"]'));
 const fullReferences = [...clientSource.matchAll(/file: '([^']+)'/g)].map((match) => match[1]);
 const thumbReferences = [...clientSource.matchAll(/thumb: '([^']+)'/g)].map((match) => match[1]);
