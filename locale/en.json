@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Nahida theme",
-    "description": "Dendro-green accents, a four-leaf-clover brand mark, a blessing line below the composer, softly drifting leaves, and 15 chat wallpapers selectable in Settings. The clover button at the bottom-right of the chat also opens the wallpaper picker."
+    "description": "Four selectable palettes (dendro, Sumeru night, dream, gold), a four-leaf-clover brand mark and session-row mark, a customizable rotating blessing line, drifting leaves, 15 chat wallpapers, and a themed sidebar balance/context card; chat panes render as flat translucent cards."
   }
 }
